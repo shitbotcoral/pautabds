@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8">
+    <title>PAUTA BDS 3.0</title>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap');
+
+      * { 
+        box-sizing: border-box; 
+        margin: 0; 
+        padding: 0;
+      }
+      
+      body, input, button, div, label, textarea {
+        font-family: 'Archivo Black', sans-serif; 
+        text-transform: uppercase; 
+      }
+
+      body { 
+        background-color: #02122c; 
+        color: #ffffff; 
+        display: flex; 
+        justify-content: center;
+        min-height: 100vh;
+        padding: 20px;
+        padding-bottom: 100px; 
+      }
+      
+      #app-container {
+        width: 100%;
+        max-width: 400px;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        margin-top: 20px;
+      }
+
+      #logo-header {
+        width: 100%;
+        max-width: 250px; 
+        margin: 0 auto 20px auto; 
+        display: none; 
+      }
+
+      .bloco-azul {
+        background-color: #00468b;
+        color: #ffffff;
+        border: none;
+        border-radius: 8px;
+        height: 60px;
+        font-size: 16px;
+        text-align: center;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        line-height: 1.2;
+        cursor: pointer;
+        transition: all 0.1s ease;
+        box-shadow: 0 4px 0 #002244;
+        letter-spacing: 1px;
+      }
+
+      .bloco-azul:active {
+        transform: translateY(4px);
+        box-shadow: 0 0 0 #002244;
+      }
+
+      input[type="radio"], input[type="checkbox"] { display: none; }
+
+      input[type="radio"]:checked + .bloco-azul, 
+      input[type="checkbox"]:checked + .bloco-azul {
+        background-color: #006ee6;
+        outline: 3px solid #ffb700;
+        box-shadow: 0 4px 0 #cc9200;
+        color: #ffb700;
+      }
+
+      input[type="text"].bloco-azul {
+        cursor: text;
+        padding: 0 15px;
+        outline: none;
+        flex-direction: row;
+      }
+      input[type="text"].bloco-azul::placeholder { color: #6a95c3; }
+      input[type="text"].bloco-azul:focus {
+        background-color: #005bb5;
+        outline: 3px solid #ffb700;
+      }
+
+      textarea#direcionamento {
+        height: 100px; 
+        font-family: Arial, sans-serif; 
+        font-weight: bold; 
+        font-size: 14px; 
+        text-transform: uppercase !important; 
+        text-align: left; 
+        padding: 15px;
+        resize: none; 
+        cursor: text;
+        outline: none;
+      }
+      textarea#direcionamento::placeholder {
+        color: #6a95c3;
+        font-family: 'Archivo Black', sans-serif; 
+        font-size: 14px;
+        text-align: center;
+      }
+      textarea#direcionamento:focus {
+        background-color: #005bb5;
+        outline: 3px solid #ffb700;
+      }
+
+      .row-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+      }
+
+      .row-assunto {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 15px;
+      }
+
+      .autocomplete-wrapper { position: relative; flex: 1; }
+      .autocomplete-items {
+        position: absolute; border: 2px solid #00468b; z-index: 99;
+        top: 100%; left: 0; right: 0; border-radius: 8px; overflow-y: auto;
+        max-height: 180px; background-color: #02122c; display: none; margin-top: 5px;
+      }
+      .autocomplete-items div { padding: 15px; cursor: pointer; font-size: 16px; border-bottom: 1px solid #00468b; color: white; }
+      .autocomplete-items div:hover { background-color: #00468b; }
+      .autocomplete-active { background-color: #006ee6 !important; color: #ffb700 !important; }
+      .cat-label { font-size: 13px; }
+
+      .btn-anim-wrapper { position: relative; border-radius: 10px; margin-top: 5px; }
+      .btn-anim-wrapper.loading { padding: 3px; overflow: hidden; }
+      .btn-anim-wrapper.loading::before {
+        content: ""; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+        background: conic-gradient(from 0deg, transparent 70%, #ffb700 100%);
+        animation: girarCometa 0.8s linear infinite; z-index: 0;
+      }
+      @keyframes girarCometa { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+      
+      .btn-adicionar {
+        position: relative; z-index: 1; background-color: #ffb700; color: #02122c;
+        border: none; border-radius: 8px; height: 65px; font-size: 24px; cursor: pointer;
+        box-shadow: 0 5px 0 #cc9200; transition: all 0.1s ease; letter-spacing: 1px; width: 100%;
+      }
+      .btn-adicionar:active { transform: translateY(5px); box-shadow: 0 0 0 #cc9200; }
+      .btn-anim-wrapper.loading .btn-adicionar { background-color: #002244; color: #ffb700; box-shadow: none; transform: none; }
+      .btn-sincronizado { background-color: #ffb700 !important; color: #02122c !important; border: 2px solid #ffffff !important; box-shadow: 0 4px 0 #cc9200 !important; }
+
+      .tabs-container {
+        display: flex; gap: 10px; margin-top: 20px;
+      }
+      .tab-btn {
+        flex: 1; background-color: #002244; color: #6a95c3; border: 2px solid #00468b;
+        border-radius: 8px; padding: 15px; font-size: 16px; cursor: pointer; transition: 0.2s;
+      }
+      .tab-btn.active {
+        background-color: #006ee6; color: #ffffff; border-color: #ffb700; box-shadow: 0 4px 0 #cc9200;
+      }
+
+      #view-inicio { display: block; }
+      #view-cronograma { display: none; flex-direction: column; gap: 10px; }
+
+      .grupo-dia { margin-bottom: 20px; }
+      
+      .btn-lixeira-container {
+        display: flex; justify-content: flex-end; margin-bottom: 5px;
+      }
+      .btn-limpar-crono {
+        background-color: #cc0000; color: #ffffff; border: none; border-radius: 6px; 
+        width: 40px; height: 40px; display: flex; justify-content: center; align-items: center; 
+        cursor: pointer; transition: 0.1s ease; box-shadow: 0 3px 0 #880000;
+      }
+      .btn-limpar-crono:active { transform: translateY(3px); box-shadow: 0 0 0 #880000; }
+      .btn-limpar-crono svg { width: 20px; height: 20px; }
+
+      .data-header { background-color: #ffb700; color: #02122c; padding: 5px 15px; border-radius: 6px; display: inline-block; font-size: 14px; margin-bottom: 10px; }
+      .card-post {
+        background-color: #003366; border-left: 6px solid #00a8ff; padding: 15px; border-radius: 8px;
+        margin-bottom: 10px; cursor: pointer; transition: 0.1s; display: flex; flex-direction: column; gap: 5px;
+      }
+      .card-post:active { transform: scale(0.98); }
+      .card-hora { color: #ffb700; font-size: 14px; }
+      .card-titulo { color: #ffffff; font-size: 16px; }
+      .card-assunto { color: #6a95c3; font-size: 12px; }
+      .sem-post { text-align: center; color: #6a95c3; padding: 30px 0; }
+
+      .modal-overlay {
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        background-color: rgba(2, 18, 44, 0.9); z-index: 1000;
+        display: none; justify-content: center; align-items: center; padding: 20px;
+      }
+      .modal-box {
+        background-color: #00468b; border: 3px solid #ffb700; border-radius: 12px;
+        width: 100%; max-width: 400px; padding: 25px; position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      }
+      .modal-header {
+        color: #ffb700; font-size: 18px; text-align: center; margin-bottom: 15px;
+        border-bottom: 2px solid #002244; padding-bottom: 15px; line-height: 1.4;
+      }
+      .modal-content {
+        color: #ffffff; font-family: Arial, sans-serif; font-size: 14px; line-height: 1.6;
+        white-space: pre-wrap; 
+      }
+      .modal-destaque { color: #ffb700; font-family: 'Archivo Black', sans-serif; }
+      .btn-fechar-modal {
+        background-color: #cc0000; color: #ffffff; border: none; padding: 15px;
+        width: 100%; border-radius: 8px; margin-top: 20px; cursor: pointer; font-size: 18px;
+        box-shadow: 0 4px 0 #880000;
+      }
+      .btn-fechar-modal:active { transform: translateY(4px); box-shadow: 0 0 0 #880000; }
+    </style>
+  </head>
+  <body>
+
+    <script>
+      const extensoes = ['png', 'jpg', 'jpeg', 'webp'];
+      function testarLogos(index) {
+        if (index >= extensoes.length) return;
+        const img = document.getElementById('logo-header');
+        const tempImg = new Image();
+        tempImg.src = './bg.' + extensoes[index];
+        tempImg.onload = function() { img.src = tempImg.src; img.style.display = 'block'; };
+        tempImg.onerror = function() { testarLogos(index + 1); };
+      }
+    </script>
+
+    <div id="app-container">
+      <img id="logo-header" src="" alt="Logos BDS">
+
+      <div id="view-inicio">
+        <form id="formPauta" onsubmit="event.preventDefault();">
+
+          <div class="row-2" style="margin-bottom: 15px;">
+            <div>
+              <input type="radio" id="canal-sorte" name="canal" value="SORTE TV">
+              <label for="canal-sorte" class="bloco-azul">SORTE TV</label>
+            </div>
+            <div>
+              <input type="radio" id="canal-squad" name="canal" value="SQUAD DA SORTE">
+              <label for="canal-squad" class="bloco-azul">SQUAD</label>
+            </div>
+          </div>
+
+          <div class="row-2" style="margin-bottom: 15px;">
+            <input type="text" id="data" name="data" class="bloco-azul" maxlength="5" placeholder="DATA" required autocomplete="off">
+            <input type="text" id="hora" name="hora" class="bloco-azul" maxlength="5" placeholder="HORA" required autocomplete="off">
+          </div>
+
+          <input type="text" id="titulo" name="titulo" class="bloco-azul" style="margin-bottom: 15px;" placeholder="TÍTULO DO POST" required autocomplete="off">
+
+          <div class="row-assunto">
+            <div class="autocomplete-wrapper">
+              <input type="text" id="assunto" name="assunto" class="bloco-azul" placeholder="ASSUNTO" required autocomplete="off">
+              <div id="lista-assuntos" class="autocomplete-items"></div>
+            </div>
+            <div style="width: 60px;">
+              <input type="checkbox" id="promo-toggle" name="promocao">
+              <label for="promo-toggle" class="bloco-azul" style="font-size: 11px; padding: 0;">PROMO</label>
+            </div>
+          </div>
+
+          <div class="row-2" style="margin-bottom: 15px; row-gap: 15px;">
+            <div>
+              <input type="radio" id="cat-cf" name="categoria" value="CONTEUDO FEED">
+              <label for="cat-cf" class="bloco-azul cat-label">CONTEUDO<br>FEED</label>
+            </div>
+            <div>
+              <input type="radio" id="cat-nf" name="categoria" value="NOTICIA FEED">
+              <label for="cat-nf" class="bloco-azul cat-label">NOTICIA<br>FEED</label>
+            </div>
+            <div>
+              <input type="radio" id="cat-cr" name="categoria" value="CONTEUDO REELS">
+              <label for="cat-cr" class="bloco-azul cat-label">CONTEUDO<br>REELS</label>
+            </div>
+            <div>
+              <input type="radio" id="cat-nr" name="categoria" value="NOTICIA REELS">
+              <label for="cat-nr" class="bloco-azul cat-label">NOTICIA<br>REELS</label>
+            </div>
+          </div>
+
+          <textarea id="direcionamento" name="direcionamento" class="bloco-azul" style="margin-bottom: 15px;" placeholder="DIRECIONAMENTO" autocomplete="off"></textarea>
+
+          <div class="btn-anim-wrapper" id="btnWrapper">
+            <button type="button" class="btn-adicionar" id="btnAdicionar" onclick="processarEnvio()">ADICIONAR</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="view-cronograma">
+        <div class="btn-lixeira-container">
+          <button type="button" class="btn-limpar-crono" onclick="limparCronograma()" title="Limpar Cronograma">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            </svg>
+          </button>
+        </div>
+        <div id="lista-cronograma">
+          </div>
+      </div>
+
+      <div class="tabs-container">
+        <button class="tab-btn active" id="btnTabInicio" onclick="mudarAba('inicio')">FORMULÁRIO</button>
+        <button class="tab-btn" id="btnTabCronograma" onclick="mudarAba('cronograma')">CRONOGRAMA</button>
+      </div>
+
+    </div>
+
+    <div class="modal-overlay" id="meuModal">
+      <div class="modal-box">
+        <div class="modal-header" id="modal-header">TITULO AQUI</div>
+        <div class="modal-content" id="modal-body">CONTEUDO AQUI</div>
+        <button class="btn-fechar-modal" onclick="fecharModal()">FECHAR</button>
+      </div>
+    </div>
+
+    <script>
+      testarLogos(0);
+
+      let dbPosts = JSON.parse(localStorage.getItem('bdsPosts')) || [];
+
+      function salvarPostNoLocal(post) {
+        dbPosts.push(post);
+        localStorage.setItem('bdsPosts', JSON.stringify(dbPosts));
+      }
+
+      function limparCronograma() {
+        if(confirm("CERTEZA QUE DESEJA APAGAR OS CARDS SALVOS AQUI DO SEU NAVEGADOR?")) {
+          dbPosts = [];
+          localStorage.removeItem('bdsPosts');
+          renderizarCronograma();
+        }
+      }
+
+      function formatarTempoEmMinutos(horaStr) {
+        let partes = horaStr.split("H");
+        let h = parseInt(partes[0]) || 0;
+        let m = parseInt(partes[1]) || 0;
+        return (h * 60) + m;
+      }
+
+      function mudarAba(aba) {
+        const vInicio = document.getElementById('view-inicio');
+        const vCronograma = document.getElementById('view-cronograma');
+        const bInicio = document.getElementById('btnTabInicio');
+        const bCronograma = document.getElementById('btnTabCronograma');
+
+        if(aba === 'inicio') {
+          vInicio.style.display = 'block';
+          vCronograma.style.display = 'none';
+          bInicio.classList.add('active');
+          bCronograma.classList.remove('active');
+        } else {
+          vInicio.style.display = 'none';
+          vCronograma.style.display = 'flex';
+          bInicio.classList.remove('active');
+          bCronograma.classList.add('active');
+          renderizarCronograma(); 
+        }
+      }
+
+      function renderizarCronograma() {
+        const divLista = document.getElementById('lista-cronograma');
+        divLista.innerHTML = '';
+
+        if(dbPosts.length === 0) {
+          divLista.innerHTML = '<div class="sem-post">NENHUM POST AGENDADO AINDA.</div>';
+          return;
+        }
+
+        let postsPorData = {};
+        dbPosts.forEach((p, index) => {
+          if(!postsPorData[p.data]) postsPorData[p.data] = [];
+          p.originalIndex = index; 
+          postsPorData[p.data].push(p);
+        });
+
+        let datas = Object.keys(postsPorData).sort();
+
+        datas.forEach(data => {
+          let postsDoDia = postsPorData[data];
+          postsDoDia.sort((a, b) => formatarTempoEmMinutos(a.hora) - formatarTempoEmMinutos(b.hora));
+
+          let grupoHTML = document.createElement('div');
+          grupoHTML.className = 'grupo-dia';
+          grupoHTML.innerHTML = `<div class="data-header">${data}</div>`;
+
+          postsDoDia.forEach(post => {
+            let card = document.createElement('div');
+            card.className = 'card-post';
+            
+            if(post.canal === 'SQUAD DA SORTE') { card.style.borderLeftColor = '#ffb700'; }
+
+            // Lógica para aparecer PROMO no Cronograma do App
+            let assuntoExibicao = post.assunto;
+            if (post.isPromo) {
+              assuntoExibicao += " PROMO";
+            }
+
+            card.innerHTML = `
+              <div class="card-hora">${post.hora} - ${post.canal}</div>
+              <div class="card-titulo">${post.titulo}</div>
+              <div class="card-assunto">${post.categoria} | ${assuntoExibicao}</div>
+            `;
+            
+            card.onclick = () => abrirModal(post);
+            grupoHTML.appendChild(card);
+          });
+
+          divLista.appendChild(grupoHTML);
+        });
+      }
+
+      function abrirModal(post) {
+        const modal = document.getElementById('meuModal');
+        const header = document.getElementById('modal-header');
+        const body = document.getElementById('modal-body');
+
+        // Lógica para aparecer PROMOÇÃO no Popup
+        let assuntoPopup = post.assunto;
+        if (post.isPromo) {
+           assuntoPopup += " PROMO";
+        }
+
+        header.innerText = `${post.canal} | ${assuntoPopup} - ${post.titulo} [${post.data} - ${post.hora}]`;
+        
+        let formatado = `<span class="modal-destaque">CANAL:</span> ${post.canal}\n`;
+        formatado += `<span class="modal-destaque">AGENDAMENTO:</span> ${post.data} ÀS ${post.hora}\n`;
+        formatado += `<span class="modal-destaque">CATEGORIA:</span> ${post.categoria}\n`;
+        formatado += `<span class="modal-destaque">ASSUNTO:</span> ${assuntoPopup}\n\n`;
+        formatado += `<span class="modal-destaque">DIRECIONAMENTO:</span>\n${post.direcionamento || 'NENHUM DIRECIONAMENTO INSERIDO.'}`;
+
+        body.innerHTML = formatado;
+        modal.style.display = 'flex';
+      }
+
+      function fecharModal() {
+        document.getElementById('meuModal').style.display = 'none';
+      }
+
+      document.getElementById("data").addEventListener("blur", function() {
+        let v = this.value.replace(/\D/g, "");
+        if (v.length === 4) {
+          let dia = parseInt(v.substring(0, 2), 10);
+          let mes = parseInt(v.substring(2, 4), 10);
+          if (dia >= 1 && dia <= 31 && mes >= 1 && mes <= 12) {
+            this.value = v.substring(0, 2) + "/" + v.substring(2, 4);
+          } else { alert("DATA INVALIDA!"); this.value = ""; }
+        }
+      });
+      
+      document.getElementById("hora").addEventListener("blur", function() {
+        let v = this.value.replace(/\D/g, "");
+        if (v.length === 1 || v.length === 2) {
+          let h = parseInt(v, 10);
+          if (h <= 23) { this.value = (v.length === 1 ? "0" + v : v) + "H00"; } 
+          else { alert("HORA INVALIDA!"); this.value = ""; }
+        } else if (v.length === 3 || v.length === 4) {
+          let hStr = v.length === 3 ? "0" + v.substring(0, 1) : v.substring(0, 2);
+          let mStr = v.length === 3 ? v.substring(1, 3) : v.substring(2, 4);
+          if (parseInt(hStr, 10) <= 23 && parseInt(mStr, 10) <= 59) { this.value = hStr + "H" + mStr; } 
+          else { alert("HORARIO INVALIDO!"); this.value = ""; }
+        }
+      });
+
+      const listaAssuntos = ["BRASIL", "BRASILEIRAO", "CASSINO", "CHAMPIONS", "COBERTURA", "COPA", "DESAFIO", "FUT EUROPA", "FUT MUNDO", "FUT SULAMERICA", "INFLUENCIADOR", "INSTITUCIONAL", "LIVE", "MAGUARY", "PAYSANDU", "SANTA CRUZ", "VILA NOVA"];
+      const inputAssunto = document.getElementById("assunto");
+      const divLista = document.getElementById("lista-assuntos");
+      let focoAtual = -1;
+      
+      function renderizarLista(filtro = "") {
+        divLista.innerHTML = ""; let count = 0;
+        for (let i = 0; i < listaAssuntos.length; i++) {
+          if (listaAssuntos[i].includes(filtro.toUpperCase())) {
+            let item = document.createElement("div");
+            item.innerHTML = listaAssuntos[i];
+            item.addEventListener("click", function() { inputAssunto.value = this.innerText; fecharLista(); });
+            divLista.appendChild(item); count++;
+          }
+        }
+        divLista.style.display = count > 0 ? "block" : "none";
+      }
+      
+      function fecharLista() { divLista.style.display = "none"; focoAtual = -1; }
+      
+      function addAtivo(items) {
+        if (!items || items.length === 0) return false;
+        removerAtivo(items);
+        if (focoAtual >= items.length) focoAtual = 0;
+        if (focoAtual < 0) focoAtual = (items.length - 1);
+        items[focoAtual].classList.add("autocomplete-active"); items[focoAtual].scrollIntoView({ block: "nearest" });
+      }
+      
+      function removerAtivo(items) { for (let i = 0; i < items.length; i++) items[i].classList.remove("autocomplete-active"); }
+      
+      inputAssunto.addEventListener("click", function() { renderizarLista(""); });
+      inputAssunto.addEventListener("input", function() { focoAtual = -1; renderizarLista(this.value); });
+      inputAssunto.addEventListener("keydown", function(e) {
+        let items = divLista.getElementsByTagName("div");
+        if (divLista.style.display !== "block" && (e.key === "ArrowDown" || e.key === "Tab")) { renderizarLista(this.value); return; }
+        if (e.key === "ArrowDown" || e.key === "Tab") { e.preventDefault(); focoAtual++; addAtivo(items); } 
+        else if (e.key === "ArrowUp") { e.preventDefault(); focoAtual--; addAtivo(items); } 
+        else if (e.key === "Enter") { e.preventDefault(); if (focoAtual > -1 && items[focoAtual]) { items[focoAtual].click(); } else if (items.length > 0) { items[0].click(); } }
+      });
+      document.addEventListener("click", function (e) { if (e.target !== inputAssunto && e.target !== divLista) fecharLista(); });
+
+      function processarEnvio() {
+        const form = document.getElementById('formPauta');
+        let canal = document.querySelector('input[name="canal"]:checked');
+        let categoria = document.querySelector('input[name="categoria"]:checked');
+        const dir = document.getElementById('direcionamento').value; 
+        
+        let isPromo = document.getElementById('promo-toggle').checked;
+
+        if(!canal || !form.data.value || !form.hora.value || !form.assunto.value || !form.titulo.value || !categoria){
+          alert("PREENCHA TODOS OS CAMPOS OBRIGATÓRIOS!");
+          return;
+        }
+        
+        // ENVIA O ASSUNTO PURO, A PLANILHA SE VIRA COM A BORDA!
+        const dadosPost = {
+          canal: canal.value.toUpperCase(),
+          data: form.data.value.toUpperCase(),
+          hora: form.hora.value.toUpperCase(),
+          titulo: form.titulo.value.toUpperCase(),
+          assunto: form.assunto.value.toUpperCase(),
+          categoria: categoria.value.toUpperCase(),
+          direcionamento: dir.toUpperCase(),
+          isPromo: isPromo // Avisa a planilha que esse aqui é bolado
+        };
+
+        const btn = document.getElementById('btnAdicionar');
+        const wrapper = document.getElementById('btnWrapper');
+
+        btn.disabled = true;
+        btn.innerText = "CARREGANDO...";
+        wrapper.classList.add('loading'); 
+
+        const URL_DA_PLANILHA = "https://script.google.com/macros/s/AKfycbzY9MI4F_k3kHKySAFseTrUOia-OrgtatCBVHp2KBVSvtP3usJgLZR32SLcUk0Nc4XbDA/exec";
+        const urlCompleta = URL_DA_PLANILHA + "?dados=" + encodeURIComponent(JSON.stringify(dadosPost));
+
+        fetch(urlCompleta, {
+          method: 'GET',
+          mode: 'no-cors' 
+        })
+        .then(() => {
+          wrapper.classList.remove('loading'); 
+          btn.classList.add('btn-sincronizado'); 
+          btn.innerText = "SINCRONIZADO";
+          
+          salvarPostNoLocal(dadosPost);
+
+          form.hora.value = "";
+          form.titulo.value = "";
+          form.assunto.value = "";
+          document.getElementById('direcionamento').value = "";
+          document.getElementById('promo-toggle').checked = false; 
+          categoria.checked = false;
+          
+          abrirModal(dadosPost);
+          
+          setTimeout(() => { 
+            btn.classList.remove('btn-sincronizado');
+            btn.innerText = "ADICIONAR";
+            btn.disabled = false;
+            form.hora.focus();
+          }, 2500);
+        })
+        .catch((erro) => {
+          wrapper.classList.remove('loading'); 
+          btn.innerText = "ADICIONAR";
+          btn.disabled = false;
+          alert("ERRO DE CONEXÃO COM A PLANILHA!");
+        });
+      }
+    </script>
+  </body>
+</html>
